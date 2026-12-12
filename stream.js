@@ -1,6 +1,5 @@
 const API_BASES = [
-  "https://api.reedstreams.link",
-  "https://reedstreams.to",
+  "https://reedstreams.pk",
   "https://reedstreams.st"
 ];
 const MATCHES_CACHE_KEY = "ss_matches_cache_v1";
@@ -51,15 +50,20 @@ async function fetchJson(path) {
   let lastError;
 
   for (const base of API_BASES) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
     try {
       const res = await fetch(base + path, {
         headers: { Accept: "application/json" },
-        cache: "no-store"
+        cache: "no-store",
+        signal: controller.signal
       });
       if (!res.ok) throw new Error(`${base} returned ${res.status}`);
       return await res.json();
     } catch (err) {
       lastError = err;
+    } finally {
+      clearTimeout(timer);
     }
   }
 
